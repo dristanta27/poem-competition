@@ -1,0 +1,460 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>Poem Competition – Muse & Ink</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"/>
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,400;0,700;1,400&family=DM+Sans:wght@300;400;500&display=swap" rel="stylesheet"/>
+<style>
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+  body {
+    font-family: 'DM Sans', sans-serif;
+    background: #f5f0e8;
+    min-height: 100vh;
+    padding: 2rem 1rem 4rem;
+    color: #2a2a20;
+  }
+
+  .container { max-width: 560px; margin: 0 auto; }
+
+  /* Logo */
+  .logo-wrap { text-align: center; margin-bottom: 1.75rem; }
+  .logo-wrap img { height: 100px; object-fit: contain; }
+  .logo-fallback { font-family: 'Playfair Display', serif; font-size: 32px; font-weight: 700; color: #2a3a2a; }
+  .logo-fallback span { color: #4a7c59; }
+  .logo-sub { font-size: 12px; color: #9a9080; margin-top: 4px; font-style: italic; letter-spacing: 0.04em; }
+
+  /* Progress dots */
+  .progress { display: flex; gap: 8px; justify-content: center; margin-bottom: 1.75rem; }
+  .dot { width: 9px; height: 9px; border-radius: 50%; background: #d0c8b8; transition: background 0.3s; }
+  .dot.active { background: #4a7c59; }
+  .dot.done { background: #a8c8a8; }
+
+  /* Card */
+  .card {
+    background: #fff;
+    border-radius: 18px;
+    border: 0.5px solid #d6cfc0;
+    padding: 2rem;
+    margin-bottom: 1rem;
+  }
+  .card-title { font-family: 'Playfair Display', serif; font-size: 22px; color: #2a3a2a; margin-bottom: 4px; }
+  .card-sub { font-size: 13px; color: #7a7060; margin-bottom: 1.75rem; }
+
+  /* Fields */
+  .field { margin-bottom: 1.1rem; }
+  .field label { display: block; font-size: 13px; font-weight: 500; color: #4a4535; margin-bottom: 5px; }
+  .field input, .field select, .field textarea {
+    width: 100%; padding: 10px 13px;
+    border: 0.5px solid #c8c0b0; border-radius: 9px;
+    font-family: 'DM Sans', sans-serif; font-size: 14px; color: #2a2a20;
+    background: #faf8f4; outline: none; transition: border-color 0.2s;
+    appearance: none;
+  }
+  .field input:focus, .field select:focus, .field textarea:focus { border-color: #4a7c59; }
+  .field textarea { resize: vertical; min-height: 70px; }
+  .field select { background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 12 12'%3E%3Cpath fill='%237a7060' d='M6 8L1 3h10z'/%3E%3C/svg%3E"); background-repeat: no-repeat; background-position: right 13px center; padding-right: 36px; }
+  .row { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+
+  .required { color: #c0392b; }
+  .error-msg { font-size: 12px; color: #c0392b; margin-top: 4px; display: none; }
+
+  /* Category chips */
+  .chips { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 6px; }
+  .chip {
+    padding: 6px 16px; border-radius: 20px;
+    border: 0.5px solid #c8c0b0; background: #faf8f4;
+    font-size: 13px; color: #4a4535; cursor: pointer; transition: all 0.18s;
+    user-select: none;
+  }
+  .chip:hover { border-color: #4a7c59; }
+  .chip.selected { background: #4a7c59; color: #fff; border-color: #4a7c59; }
+
+  /* Divider label */
+  .section-label {
+    font-size: 11px; font-weight: 500; text-transform: uppercase;
+    letter-spacing: 0.08em; color: #9a9080;
+    margin: 1.5rem 0 1rem;
+    border-top: 0.5px solid #e8e0d0; padding-top: 1rem;
+  }
+
+  /* Amount badge */
+  .amount-badge {
+    display: inline-flex; align-items: center; gap: 8px;
+    background: #eaf3e8; border: 0.5px solid #a8d4a8;
+    border-radius: 9px; padding: 9px 18px;
+    font-size: 16px; font-weight: 500; color: #2a5a2a;
+    margin-bottom: 1.5rem;
+  }
+
+  /* Payment buttons */
+  .pay-options { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-bottom: 1.5rem; }
+  .pay-btn {
+    padding: 16px 12px; border-radius: 11px;
+    border: 1.5px solid #d0c8b8; background: #faf8f4;
+    cursor: pointer; text-align: center; transition: all 0.18s;
+  }
+  .pay-btn:hover { border-color: #4a7c59; background: #f0f7f0; }
+  .pay-btn.selected { border-color: #4a7c59; background: #eaf3e8; border-width: 2px; }
+  .pay-logo { font-size: 19px; font-weight: 700; margin-bottom: 3px; }
+  .esewa-color { color: #60bb46; }
+  .khalti-color { color: #5c2d91; }
+  .pay-name { font-size: 14px; font-weight: 500; color: #2a3a2a; }
+  .pay-num { font-size: 12px; color: #7a7060; margin-top: 2px; }
+
+  /* Instruction box */
+  .instruction-box {
+    background: #faf8f4; border: 0.5px solid #d0c8b8;
+    border-radius: 11px; padding: 1.25rem; margin-bottom: 1.25rem;
+  }
+  .instruction-box p { font-size: 13px; color: #4a4535; line-height: 1.75; }
+  .instruction-box strong { color: #2a3a2a; }
+  .highlight {
+    font-size: 17px; font-weight: 700; color: #2a3a2a;
+    background: #e0f0e0; border-radius: 6px;
+    padding: 3px 10px; display: inline-block; margin: 5px 0;
+  }
+
+  /* Buttons */
+  .btn-primary {
+    width: 100%; padding: 14px;
+    background: #4a7c59; color: #fff;
+    border: none; border-radius: 10px;
+    font-family: 'DM Sans', sans-serif; font-size: 15px; font-weight: 500;
+    cursor: pointer; transition: background 0.2s;
+  }
+  .btn-primary:hover { background: #3a6447; }
+  .btn-primary:disabled { background: #b0c8b8; cursor: not-allowed; }
+
+  .btn-back {
+    background: none; border: none; color: #7a7060;
+    font-size: 13px; cursor: pointer; margin-bottom: 1rem;
+    display: inline-flex; align-items: center; gap: 4px;
+    font-family: 'DM Sans', sans-serif; padding: 0;
+  }
+  .btn-back:hover { color: #4a4535; }
+
+  /* Step visibility */
+  .step { display: none; }
+  .step.active { display: block; }
+
+  /* Success */
+  .success-wrap { text-align: center; padding: 1rem 0; }
+  .success-icon { font-size: 52px; margin-bottom: 1rem; }
+  .success-title { font-family: 'Playfair Display', serif; font-size: 24px; color: #2a3a2a; margin-bottom: 10px; }
+  .success-sub { font-size: 14px; color: #5a5040; line-height: 1.8; }
+  .success-txn { color: #4a7c59; font-weight: 500; }
+
+  .footer-note { text-align: center; font-size: 12px; color: #9a9080; margin-top: 10px; }
+
+  @media (max-width: 420px) {
+    .row { grid-template-columns: 1fr; }
+    .pay-options { grid-template-columns: 1fr 1fr; }
+    .card { padding: 1.5rem 1.25rem; }
+  }
+</style>
+</head>
+<body>
+
+<div class="container">
+
+  <!-- Logo -->
+  <div class="logo-wrap">
+    <!--
+      TO ADD YOUR LOGO:
+      Replace the src below with the path to your logo image file.
+      If hosting on GitHub Pages, put your logo in the same folder and use: src="logo.png"
+    -->
+    <img src="C:\Users\DELL\Desktop\New folder (2)\logo.png.jpg" alt="Muse & Ink" onerror="this.style.display='none';document.getElementById('logoFallback').style.display='block'"/>
+    <div id="logoFallback" style="display:none">
+      <div class="logo-fallback">Muse <span>&</span> Ink</div>
+    </div>
+    <p class="logo-sub">Creative Minds Unite</p>
+  </div>
+
+  <!-- Progress -->
+  <div class="progress">
+    <div class="dot active" id="d1"></div>
+    <div class="dot" id="d2"></div>
+    <div class="dot" id="d3"></div>
+  </div>
+
+  <!-- ───── STEP 1: Registration Form ───── -->
+  <div class="step active" id="step1">
+    <div class="card">
+      <div class="card-title">Poem Competition</div>
+      <div class="card-sub">Global College of Social Science and Technology · Muse &amp; Ink</div>
+
+      <div class="row">
+        <div class="field">
+          <label>First name <span class="required">*</span></label>
+          <input type="text" id="fname" placeholder="Rajesh" autocomplete="given-name"/>
+        </div>
+        <div class="field">
+          <label>Last name <span class="required">*</span></label>
+          <input type="text" id="lname" placeholder="Hamal" autocomplete="family-name"/>
+        </div>
+      </div>
+
+      <div class="field">
+        <label>Gender</label>
+        <select id="gender">
+          <option value="">Prefer not to say</option>
+          <option value="Female">Female</option>
+          <option value="Male">Male</option>
+          <option value="Prefer not to say">Prefer not to say</option>
+        </select>
+      </div>
+
+      <div class="field">
+        <label>Phone number <span class="required">*</span></label>
+        <input type="tel" id="phone" placeholder="98XXXXXXXX" autocomplete="tel"/>
+      </div>
+
+      <div class="field">
+        <label>Email address <span class="required">*</span></label>
+        <input type="email" id="email" placeholder="jeffrey@email.com" autocomplete="email"/>
+      </div>
+
+      <div class="field">
+        <label>College name</label>
+        <input type="text" id="college" placeholder="Your college / institution"/>
+      </div>
+
+      <div class="field">
+        <label>Poetry category <span class="required">*</span></label>
+        <div class="chips">
+          <div class="chip" onclick="selectChip(this, 'English')">English</div>
+          <div class="chip" onclick="selectChip(this, 'Nepali')">Nepali</div>
+        </div>
+        <div class="error-msg" id="catErr">Please select a category</div>
+      </div>
+
+      <div class="field">
+        <label>Title of poem <span class="required">*</span></label>
+        <input type="text" id="poemtitle" placeholder="e.g. Aama ko Sapana"/>
+      </div>
+
+      <div class="field">
+        <label>Duration of performance</label>
+        <input type="text" id="duration" placeholder="e.g. 3 minutes"/>
+      </div>
+
+      <button class="btn-primary" onclick="goToPayment()">Continue to Payment →</button>
+    </div>
+  </div>
+
+  <!-- ───── STEP 2: Payment ───── -->
+  <div class="step" id="step2">
+    <div class="card">
+      <button class="btn-back" onclick="showStep(1)">← Back</button>
+      <div class="card-title">Complete payment</div>
+      <div class="card-sub">Pay the registration fee to confirm your spot</div>
+
+      <div class="amount-badge">
+        🧾 Registration Fee: <strong>Rs. 150</strong>
+      </div>
+
+      <div class="pay-options">
+        <div class="pay-btn" id="esewa-btn" onclick="selectPay('esewa')">
+          <div class="pay-logo esewa-color">eSewa</div>
+          <div class="pay-name">eSewa</div>
+          <div class="pay-num">Send money</div>
+        </div>
+        <div class="pay-btn" id="khalti-btn" onclick="selectPay('khalti')">
+          <div class="pay-logo khalti-color">Khalti</div>
+          <div class="pay-name">Khalti</div>
+          <div class="pay-num">Send money</div>
+        </div>
+      </div>
+
+      <div id="pay-instructions" style="display:none">
+
+        <div class="instruction-box" id="esewa-ins" style="display:none">
+          <p><strong>How to pay via eSewa:</strong></p>
+          <p style="margin-top:10px">
+            1. Open your <strong>eSewa app</strong><br>
+            2. Tap <strong>"Send Money"</strong><br>
+            3. Enter eSewa ID: <span class="highlight">9862569476</span><br>
+            4. Enter amount: <span class="highlight">Rs. 150</span><br>
+            5. Complete payment &amp; <strong>copy the Transaction ID</strong> from the receipt
+          </p>
+        </div>
+
+        <div class="instruction-box" id="khalti-ins" style="display:none">
+          <p><strong>How to pay via Khalti:</strong></p>
+          <p style="margin-top:10px">
+            1. Open your <strong>Khalti app</strong><br>
+            2. Tap <strong>"Send Money"</strong><br>
+            3. Enter Khalti ID: <span class="highlight">9862569476</span><br>
+            4. Enter amount: <span class="highlight">Rs. 150</span><br>
+            5. Complete payment &amp; <strong>copy the Transaction ID</strong> from the receipt
+          </p>
+        </div>
+
+        <div class="field">
+          <label>Transaction ID <span class="required">*</span></label>
+          <input type="text" id="txnid" placeholder="Paste your transaction ID here"/>
+          <div class="error-msg" id="txnErr">Please enter your transaction ID</div>
+        </div>
+
+        <button class="btn-primary" onclick="submitRegistration()">Submit Registration ✓</button>
+      </div>
+
+      <p id="no-pay-msg" style="font-size:13px;color:#9a9080;text-align:center;margin-top:1rem">
+        Select a payment method above to continue
+      </p>
+    </div>
+  </div>
+
+  <!-- ───── STEP 3: Success ───── -->
+  <div class="step" id="step3">
+    <div class="card">
+      <div class="success-wrap">
+        <div class="success-icon">🎉</div>
+        <div class="success-title">You're registered!</div>
+        <p class="success-sub">
+          Thank you, <strong id="successName"></strong>!<br><br>
+          Your registration for the <strong>Poem Competition</strong> has been received.
+          We'll verify your payment and send confirmation to<br>
+          <strong id="successEmail"></strong>.<br><br>
+          <span class="success-txn">✓ Transaction ID: <span id="successTxn"></span></span>
+        </p>
+      </div>
+    </div>
+    <p class="footer-note">Organised by Muse &amp; Ink · Global College of Social Science and Technology</p>
+  </div>
+
+</div><!-- end .container -->
+
+<script>
+  /* ─── State ─── */
+  let selectedCategory = '';
+  let selectedPayment  = '';
+
+  /* ─── Chip selection ─── */
+  function selectChip(el, val) {
+    document.querySelectorAll('.chip').forEach(c => c.classList.remove('selected'));
+    el.classList.add('selected');
+    selectedCategory = val;
+    document.getElementById('catErr').style.display = 'none';
+  }
+
+  /* ─── Payment method selection ─── */
+  function selectPay(method) {
+    selectedPayment = method;
+    document.getElementById('esewa-btn').classList.toggle('selected', method === 'esewa');
+    document.getElementById('khalti-btn').classList.toggle('selected', method === 'khalti');
+    document.getElementById('esewa-ins').style.display  = method === 'esewa'  ? 'block' : 'none';
+    document.getElementById('khalti-ins').style.display = method === 'khalti' ? 'block' : 'none';
+    document.getElementById('pay-instructions').style.display = 'block';
+    document.getElementById('no-pay-msg').style.display = 'none';
+  }
+
+  /* ─── Step 1 → Step 2 ─── */
+  function goToPayment() {
+    const fname     = document.getElementById('fname').value.trim();
+    const lname     = document.getElementById('lname').value.trim();
+    const email     = document.getElementById('email').value.trim();
+    const phone     = document.getElementById('phone').value.trim();
+    const poemtitle = document.getElementById('poemtitle').value.trim();
+
+    if (!fname || !lname) { alert('Please enter your full name.'); return; }
+    if (!phone)            { alert('Please enter your phone number.'); return; }
+    if (!email || !/\S+@\S+\.\S+/.test(email)) { alert('Please enter a valid email address.'); return; }
+    if (!selectedCategory) {
+      document.getElementById('catErr').style.display = 'block';
+      document.getElementById('catErr').scrollIntoView({ behavior: 'smooth', block: 'center' });
+      return;
+    }
+    if (!poemtitle) { alert('Please enter the title of your poem.'); return; }
+
+    showStep(2);
+  }
+
+  /* ─── Submit registration ─── */
+  function submitRegistration() {
+    const txn = document.getElementById('txnid').value.trim();
+    if (!txn) {
+      document.getElementById('txnErr').style.display = 'block';
+      return;
+    }
+    document.getElementById('txnErr').style.display = 'none';
+
+    const fullName  = document.getElementById('fname').value.trim() + ' ' + document.getElementById('lname').value.trim();
+    const email     = document.getElementById('email').value.trim();
+    const phone     = document.getElementById('phone').value.trim();
+    const gender    = document.getElementById('gender').value;
+    const college   = document.getElementById('college').value.trim();
+    const poemtitle = document.getElementById('poemtitle').value.trim();
+    const duration  = document.getElementById('duration').value.trim();
+    const txnNote   = '[' + selectedPayment.toUpperCase() + ' TXN: ' + txn + ']';
+
+    /*
+    ═══════════════════════════════════════════════════════════════
+    HOW TO CONNECT THIS TO YOUR GOOGLE FORM
+    ═══════════════════════════════════════════════════════════════
+    1. Open your Google Form in Chrome
+    2. Right-click anywhere → "Inspect" (or press F12)
+    3. Go to the "Network" tab
+    4. Fill and submit the form once manually
+    5. Look for a request to "formResponse" in the network log
+    6. Click it → "Payload" → you'll see entry IDs like:
+         entry.123456789 = "value"
+    7. Replace the placeholders below with your actual entry IDs
+
+    FIELD MAPPING (replace XXXXXXXXX with real IDs):
+      Full Name       → entry.142648482  (currently: entry_fullname)
+      Gender          → entry.2014623950  (currently: entry_gender)
+      Phone           → entry.2085366713  (currently: entry_phone)
+      Email           → entry.830338082  (currently: entry_email)
+      College         → entry.100821586  (currently: entry_college)
+      Poetry Category → entry.760749518  (currently: entry_category)
+      Poem Title      → entry.1703819480  (currently: entry_poemtitle)
+      Duration        → entry.2043740795  (currently: entry_duration)
+    ═══════════════════════════════════════════════════════════════
+    */
+
+    const FORM_URL = 'https://docs.google.com/forms/d/e/1FAIpQLScF5lfMZAvktL1WgwRYzn260otY6u-2HW94IPKiGitPdJjkXw/formResponse';
+
+    const params = new URLSearchParams({
+      'entry_fullname':  fullName,
+      'entry_gender':    gender,
+      'entry_phone':     phone,
+      'entry_email':     email,
+      'entry_college':   college,
+      'entry_category':  selectedCategory,
+      'entry_poemtitle': poemtitle + ' ' + txnNote,
+      'entry_duration':  duration,
+    });
+
+    /* Submit to Google Form (no-cors, fire-and-forget) */
+    fetch(FORM_URL, {
+      method: 'POST',
+      mode: 'no-cors',
+      headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
+      body: params.toString()
+    }).catch(() => { /* silently ignore CORS errors — form still submits */ });
+
+    /* Show success */
+    document.getElementById('successName').textContent  = fullName;
+    document.getElementById('successEmail').textContent = email;
+    document.getElementById('successTxn').textContent   = txn;
+    showStep(3);
+  }
+
+  /* ─── Step navigation ─── */
+  function showStep(n) {
+    document.querySelectorAll('.step').forEach((s, i) => s.classList.toggle('active', i === n - 1));
+    ['d1','d2','d3'].forEach((id, i) => {
+      const d = document.getElementById(id);
+      d.classList.toggle('active', i === n - 1);
+      d.classList.toggle('done',   i < n - 1);
+    });
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+  }
+</script>
+</body>
+</html>
