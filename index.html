@@ -167,7 +167,7 @@
       Replace the src below with the path to your logo image file.
       If hosting on GitHub Pages, put your logo in the same folder and use: src="logo.png"
     -->
-    <img src="C:\Users\DELL\Desktop\New folder (2)\logo.png.jpg" alt="Muse & Ink" onerror="this.style.display='none';document.getElementById('logoFallback').style.display='block'"/>
+    <img src="logo.png" alt="Muse & Ink" onerror="this.style.display='none';document.getElementById('logoFallback').style.display='block'"/>
     <div id="logoFallback" style="display:none">
       <div class="logo-fallback">Muse <span>&</span> Ink</div>
     </div>
@@ -215,7 +215,7 @@
 
       <div class="field">
         <label>Email address <span class="required">*</span></label>
-        <input type="email" id="email" placeholder="jeffrey@email.com" autocomplete="email"/>
+        <input type="email" id="email" placeholder="epstein@email.com" autocomplete="email"/>
       </div>
 
       <div class="field">
@@ -234,7 +234,7 @@
 
       <div class="field">
         <label>Title of poem <span class="required">*</span></label>
-        <input type="text" id="poemtitle" placeholder="e.g. Aama ko Sapana"/>
+        <input type="text" id="poemtitle" placeholder="e.g. Aama ko sapana"/>
       </div>
 
       <div class="field">
@@ -279,7 +279,7 @@
             2. Tap <strong>"Send Money"</strong><br>
             3. Enter eSewa ID: <span class="highlight">9862569476</span><br>
             4. Enter amount: <span class="highlight">Rs. 150</span><br>
-            5. Complete payment &amp; <strong>copy the Transaction ID</strong> from the receipt
+            5. Complete payment &amp; <strong>copy the Transaction code</strong> from the receipt
           </p>
         </div>
 
@@ -290,14 +290,14 @@
             2. Tap <strong>"Send Money"</strong><br>
             3. Enter Khalti ID: <span class="highlight">9862569476</span><br>
             4. Enter amount: <span class="highlight">Rs. 150</span><br>
-            5. Complete payment &amp; <strong>copy the Transaction code/ID</strong> from the receipt
+            5. Complete payment &amp; <strong>copy the Transaction code</strong> from the receipt
           </p>
         </div>
 
         <div class="field">
-          <label>Transaction ID <span class="required">*</span></label>
+          <label>Transaction code <span class="required">*</span></label>
           <input type="text" id="txnid" placeholder="Paste your transaction ID here"/>
-          <div class="error-msg" id="txnErr">Please enter your transaction code/ID</div>
+          <div class="error-msg" id="txnErr">Please enter your transaction code</div>
         </div>
 
         <button class="btn-primary" onclick="submitRegistration()">Submit Registration ✓</button>
@@ -392,42 +392,17 @@
     const duration  = document.getElementById('duration').value.trim();
     const txnNote   = '[' + selectedPayment.toUpperCase() + ' TXN: ' + txn + ']';
 
-    /*
-    ═══════════════════════════════════════════════════════════════
-    HOW TO CONNECT THIS TO YOUR GOOGLE FORM
-    ═══════════════════════════════════════════════════════════════
-    1. Open your Google Form in Chrome
-    2. Right-click anywhere → "Inspect" (or press F12)
-    3. Go to the "Network" tab
-    4. Fill and submit the form once manually
-    5. Look for a request to "formResponse" in the network log
-    6. Click it → "Payload" → you'll see entry IDs like:
-         entry.123456789 = "value"
-    7. Replace the placeholders below with your actual entry IDs
-
-    FIELD MAPPING (replace XXXXXXXXX with real IDs):
-      Full Name       → entry.142648482  (currently: entry_fullname)
-      Gender          → entry.2014623950  (currently: entry_gender)
-      Phone           → entry.2085366713  (currently: entry_phone)
-      Email           → entry.830338082  (currently: entry_email)
-      College         → entry.100821586  (currently: entry_college)
-      Poetry Category → entry.760749518  (currently: entry_category)
-      Poem Title      → entry.1703819480  (currently: entry_poemtitle)
-      Duration        → entry.2043740795  (currently: entry_duration)
-    ═══════════════════════════════════════════════════════════════
-    */
-
     const FORM_URL = 'https://docs.google.com/forms/d/e/1FAIpQLScF5lfMZAvktL1WgwRYzn260otY6u-2HW94IPKiGitPdJjkXw/formResponse';
 
     const params = new URLSearchParams({
-      'entry_fullname':  fullName,
-      'entry_gender':    gender,
-      'entry_phone':     phone,
-      'entry_email':     email,
-      'entry_college':   college,
-      'entry_category':  selectedCategory,
-      'entry_poemtitle': poemtitle + ' ' + txnNote,
-      'entry_duration':  duration,
+      'entry.142648482':  fullName,
+      'entry.2014623950': gender,
+      'entry.2085366713': phone,
+      'entry.830338082':  email,
+      'entry.100821586':  college,
+      'entry.760749518':  selectedCategory,
+      'entry.1703819480': poemtitle + ' ' + txnNote,
+      'entry.2043740795': duration,
     });
 
     /* Submit to Google Form (no-cors, fire-and-forget) */
